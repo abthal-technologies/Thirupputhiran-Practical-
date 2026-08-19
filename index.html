@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Experiment 06 — Principle of Moments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-950:#0d1319;
+    --ink-900:#131b23;
+    --ink-800:#1b2530;
+    --ink-700:#233040;
+    --steel-600:#2c3b4d;
+    --steel-500:#3a4d63;
+    --line-soft: rgba(255,255,255,0.08);
+    --brass-500:#c99a46;
+    --brass-300:#e7c680;
+    --brass-050:#fbf1dd;
+    --verdi-400:#5fb8ab;
+    --verdi-300:#8ad4c8;
+    --paper-100:#eef2f1;
+    --paper-050:#f7f9f8;
+    --muted:#93a3b0;
+    --danger:#d1655a;
+    --ok:#6fbf8b;
+    --whatsapp:#25D366;
+    --font-display:'Space Grotesk', sans-serif;
+    --font-body:'IBM Plex Sans', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+    --font-ta:'Noto Sans Tamil', 'IBM Plex Sans', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background: var(--ink-950);
+    color: var(--paper-100);
+    font-family: var(--font-body);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+  ::selection{ background: var(--brass-500); color: var(--ink-950); }
+
+  .ta-sub{
+    font-family: var(--font-ta);
+    font-weight:500;
+    opacity:0.72;
+    letter-spacing:0;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    padding:12px 22px;
+    background: linear-gradient(180deg, var(--ink-900), var(--ink-950));
+    border-bottom: 1px solid var(--line-soft);
+    position:relative;
+    z-index:5;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    min-width:0;
+  }
+  .brand .eyebrow{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color: var(--verdi-300);
+  }
+  .brand h1{
+    font-family:var(--font-display);
+    font-size:19px;
+    font-weight:600;
+    margin:0;
+    letter-spacing:-0.01em;
+    white-space:nowrap;
+  }
+  .brand h1 span{ color: var(--brass-300); }
+  .brand .ta-sub{
+    font-size:12px;
+    color: var(--paper-100);
+    margin-top:2px;
+    white-space:nowrap;
+  }
+  .expnum{
+    font-family:var(--font-display);
+    font-weight:700;
+    font-size:34px;
+    line-height:1;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--brass-500);
+    letter-spacing:-0.02em;
+    flex:none;
+  }
+  .header-actions{ display:flex; align-items:center; gap:10px; flex:none; }
+  .newbody-btn{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    letter-spacing:.03em;
+    background:transparent;
+    border:1px solid var(--steel-500);
+    color: var(--muted);
+    padding:9px 12px;
+    border-radius:7px;
+    cursor:pointer;
+    transition: border-color .15s, color .15s;
+    min-height:38px;
+  }
+  .newbody-btn:hover{ border-color: var(--verdi-400); color: var(--verdi-300); }
+
+  @media (max-width:600px){
+    header{ padding:10px 12px; }
+    .brand .eyebrow{ display:none; }
+    .brand h1{ font-size:15px; }
+    .brand .ta-sub{ font-size:10.5px; }
+    .expnum{ font-size:24px; }
+  }
+  @media (max-width:400px){
+    .expnum{ display:none; }
+  }
+
+  /* ---------- STAGE (top half) ---------- */
+  .stage-wrap{
+    position:relative;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(95,184,171,0.10), transparent 60%),
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(255,255,255,0.025) 28px),
+      repeating-linear-gradient(90deg, transparent, transparent 27px, rgba(255,255,255,0.025) 28px),
+      var(--ink-900);
+    border-bottom: 1px solid var(--line-soft);
+    flex: 0 0 auto;
+    height: 46vh;
+    min-height: 300px;
+    max-height: 440px;
+    display:flex;
+    flex-direction:column;
+    padding: 8px 14px 0;
+  }
+  .stage-topbar{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .stage-svg-wrap{
+    flex:1 1 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:0;
+  }
+  #stageSvg{ width:100%; height:100%; max-width: 980px; }
+  .stage-readout{
+    font-family:var(--font-mono);
+    font-size:11.5px;
+    color: var(--muted);
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .stage-readout b{ color: var(--paper-050); font-weight:600;}
+  .stage-readout .m0tag b{ color: var(--brass-300); }
+  .stage-readout .mtag b{ color: var(--verdi-300); }
+  .stage-readout .ta-sub{ display:block; font-size:9.5px; margin-top:1px; }
+
+  .leastcount{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--muted);
+    text-align:center;
+    padding:4px 0 2px;
+  }
+  .leastcount .ta-sub{ font-size:9.5px; display:block; margin-top:1px; }
+
+  .balance-gauge{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--muted);
+    flex:none;
+  }
+  .gauge-tube{
+    width:120px; height:16px;
+    border-radius:9px;
+    background: var(--ink-800);
+    border:1px solid var(--steel-500);
+    position:relative;
+    overflow:hidden;
+  }
+  .gauge-tube::before{
+    content:"";
+    position:absolute;
+    left:50%; top:0; bottom:0;
+    width:2px;
+    background: rgba(255,255,255,0.18);
+    transform:translateX(-50%);
+  }
+  .gauge-zone{
+    position:absolute; left:44%; top:1px; bottom:1px; width:12%;
+    background: rgba(111,191,139,0.18);
+    border-left:1px solid rgba(111,191,139,0.4);
+    border-right:1px solid rgba(111,191,139,0.4);
+  }
+  .gauge-bubble{
+    position:absolute; top:2px; width:12px; height:12px; border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--brass-300) 60%, var(--brass-500));
+    box-shadow:0 0 6px rgba(201,154,70,0.6);
+    transform: translateX(-50%);
+    transition: left .12s ease-out, background .15s;
+    left:50%;
+  }
+  .gauge-bubble.balanced{ background: radial-gradient(circle at 35% 30%, #fff, var(--verdi-300) 60%, var(--verdi-400)); box-shadow:0 0 8px rgba(95,184,171,0.7);}
+  .tilt-label{ min-width:64px; text-align:right; }
+  .tilt-label.balanced{ color: var(--verdi-300); }
+  .tilt-label.tilt{ color: var(--brass-300); }
+
+  .forces-toggle{
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; margin-top:12px;
+    font-family:var(--font-display); font-weight:600; font-size:13.5px; letter-spacing:.01em;
+    background:#eef2ef; border:1px solid #d8ddd9; color:#4b584f;
+    padding:11px 14px; border-radius:9px; cursor:pointer;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .forces-toggle .fdot{
+    width:7px; height:7px; border-radius:50%; background:#93a39b; flex:none;
+    transition: background .15s, box-shadow .15s;
+  }
+  .forces-toggle:hover{ border-color:#c9564a; color:#b34d3d; }
+  .forces-toggle.active{ background:#fbeae7; border-color:#c9564a; color:#b34d3d; }
+  .forces-toggle.active .fdot{ background:#c9564a; box-shadow:0 0 6px rgba(201,86,74,0.6); }
+
+  /* ---------- DOCK (bottom half) ---------- */
+  .dock{
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    background: var(--paper-050);
+    color: var(--ink-950);
+    min-height: 0;
+  }
+  .tabs{
+    display:flex;
+    gap:2px;
+    padding: 10px 16px 0;
+    background: var(--paper-100);
+    border-bottom:1px solid #d8ddd9;
+    overflow-x:auto;
+  }
+  .tab-btn{
+    font-family:var(--font-display);
+    font-size:13.5px;
+    font-weight:600;
+    background:transparent;
+    border:none;
+    padding:9px 16px 8px;
+    color:#5c6a63;
+    cursor:pointer;
+    border-radius:8px 8px 0 0;
+    white-space:nowrap;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    line-height:1.3;
+  }
+  .tab-btn .tab-en{ display:flex; align-items:center; }
+  .tab-btn .ta-sub{ font-size:9.5px; font-weight:400; margin-top:1px; }
+  .tab-btn .num{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:#9aa79f;
+    margin-right:6px;
+  }
+  .tab-btn.active{
+    background: var(--paper-050);
+    color: var(--ink-900);
+  }
+  .tab-btn.active::after{
+    content:"";
+    position:absolute; left:14px; right:14px; bottom:-1px; height:2px;
+    background: var(--brass-500);
+  }
+  .tab-btn .badge{
+    display:inline-block; min-width:16px; padding:0 5px; margin-left:6px;
+    border-radius:8px; background:#dfe6e2; color:#5c6a63;
+    font-family:var(--font-mono); font-size:10px; font-weight:700;
+  }
+  .tab-btn.active .badge{ background: var(--brass-500); color:#fff; }
+
+  .panels{ flex:1 1 auto; overflow-y:auto; padding: 20px 26px 90px; }
+  .panel{ display:none; max-width: 980px; margin: 0 auto; }
+  .panel.active{ display:block; animation: fade .18s ease; }
+  @keyframes fade{ from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);} }
+
+  .panel h2{
+    font-family:var(--font-display); font-size:16px; margin:0 0 4px;
+  }
+  .panel .sub{ color:#6b7a72; font-size:13px; margin:0 0 18px; }
+
+  .grid-2{ display:grid; grid-template-columns: 1.1fr 0.9fr; gap:22px; }
+  @media (max-width: 760px){ .grid-2{ grid-template-columns: 1fr; } }
+
+  .card{
+    background:#fff;
+    border:1px solid #dfe6e2;
+    border-radius:12px;
+    padding:18px 20px;
+  }
+
+  .slider-row{ margin-bottom:18px; }
+  .slider-row label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    font-family:var(--font-mono); font-size:12px; color:#4b584f; margin-bottom:8px;
+  }
+  .slider-row label .val{ font-size:15px; font-weight:700; color: var(--ink-900); }
+  input[type=range]{
+    -webkit-appearance:none; width:100%; height:6px; border-radius:4px;
+    background: linear-gradient(90deg,#dfe6e2,#dfe6e2);
+    outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
+    background: var(--brass-500); border:3px solid #fff;
+    box-shadow:0 0 0 1px #c99a46, 0 2px 4px rgba(0,0,0,0.25);
+    cursor:pointer; margin-top:-1px;
+  }
+  input[type=range]#ySlider::-webkit-slider-thumb{ background: var(--verdi-400); box-shadow:0 0 0 1px var(--verdi-400), 0 2px 4px rgba(0,0,0,0.25);}
+
+  .record-btn{
+    width:100%; margin-top:6px;
+    font-family:var(--font-display); font-weight:600; font-size:14px;
+    padding:13px; border-radius:9px; border:none; cursor:pointer;
+    background: #cfd6d1; color:#8b968f;
+    transition: background .15s, color .15s, transform .1s;
+  }
+  .record-btn.ready{
+    background: linear-gradient(180deg, var(--verdi-300), var(--verdi-400));
+    color:#0d1a17;
+    box-shadow: 0 3px 10px rgba(95,184,171,0.35);
+  }
+  .record-btn.ready:hover{ transform: translateY(-1px); }
+  .record-btn:disabled{ cursor:not-allowed; }
+  .hint{ font-size:12px; color:#8b968f; margin-top:8px; text-align:center; }
+
+  .stat-line{ display:flex; justify-content:space-between; padding:9px 0; border-bottom:1px dashed #e2e7e3; font-size:13px;}
+  .stat-line:last-child{ border-bottom:none; }
+  .stat-line b{ font-family:var(--font-mono); }
+
+  table.readings{ width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:13.5px;}
+  table.readings th{
+    text-align:left; font-family:var(--font-body); font-weight:600; font-size:12px;
+    color:#6b7a72; text-transform:uppercase; letter-spacing:.04em;
+    padding:8px 10px; border-bottom:2px solid var(--ink-900);
+  }
+  table.readings td{ padding:10px; border-bottom:1px solid #eaeee9; }
+  table.readings tr:hover td{ background:#f6f8f6; }
+  .del-btn{
+    border:none; background:transparent; color:#c96d5f; cursor:pointer; font-size:15px;
+    padding:2px 6px; border-radius:5px;
+  }
+  .del-btn:hover{ background:#fbeae7; }
+  .empty-row td{ text-align:center; color:#9aa79f; padding:26px; font-family:var(--font-body); }
+
+  .graph-wrap{ display:flex; justify-content:center; }
+  #graphSvg{ width:100%; max-width:520px; height:auto; }
+
+  .result-num{
+    font-family:var(--font-display); font-size:40px; font-weight:700; color: var(--ink-900);
+    line-height:1;
+  }
+  .result-num small{ font-family:var(--font-mono); font-size:16px; font-weight:400; color:#6b7a72; }
+
+  .actual-input-row{ display:flex; gap:10px; align-items:center; margin-top:14px; }
+  .actual-input-row input{
+    font-family:var(--font-mono); font-size:14px; padding:9px 10px; border-radius:7px;
+    border:1px solid #d8ddd9; width:110px;
+  }
+  .actual-input-row button{
+    font-family:var(--font-display); font-weight:600; font-size:13px;
+    padding:9px 14px; border-radius:7px; border:none; cursor:pointer;
+    background: var(--ink-900); color:#fff;
+  }
+  .error-badge{
+    display:inline-block; margin-top:12px; padding:6px 12px; border-radius:20px;
+    font-family:var(--font-mono); font-size:13px; font-weight:700;
+  }
+  .error-badge.good{ background:#e4f4ea; color:#2f7a4f; }
+  .error-badge.bad{ background:#fbeae7; color:#b34d3d; }
+
+  .notes-list{ margin:0; padding-left:18px; font-size:13.5px; line-height:1.7; color:#3a453e; }
+  .notes-list li{ margin-bottom:10px; }
+
+  /* ---------- WHATSAPP FLOAT ---------- */
+  .wa-float{
+    position:fixed; right:20px; bottom:22px; z-index:40;
+    display:flex; align-items:center; gap:9px;
+    background: var(--whatsapp);
+    color:#fff; font-family:var(--font-display); font-weight:600; font-size:13.5px;
+    padding:12px 18px 12px 14px; border-radius:30px; border:none; cursor:pointer;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    transition: transform .15s ease;
+  }
+  .wa-float:hover{ transform: translateY(-2px) scale(1.02); }
+  .wa-float svg{ width:20px; height:20px; flex:none; }
+
+  @media (max-width:600px){
+    .stage-wrap{ height:40vh; min-height:240px; padding:8px 8px 0; }
+    .panels{ padding: 14px 12px 96px; }
+    .wa-float{ right:14px; bottom: calc(14px + env(safe-area-inset-bottom)); padding:13px; border-radius:50%; }
+    .wa-float span{ display:none; }
+    .stage-readout{ font-size:10px; gap:10px; }
+    .balance-gauge{ font-size:9px; gap:5px; }
+    .gauge-tube{ width:74px; height:14px; }
+    .tilt-label{ min-width:44px; }
+    .tab-btn{ padding:9px 11px; font-size:12px; }
+    .tab-btn .num{ display:none; }
+    .card{ padding:15px 14px; }
+    .grid-2{ gap:14px; }
+    .result-num{ font-size:32px; }
+    .actual-input-row{ flex-wrap:wrap; }
+    input[type=number], input[type=text]{ font-size:16px; }
+  }
+  @media (max-width:380px){
+    .stage-readout .mtag{ display:none; }
+  }
+
+  :focus-visible{ outline: 2px solid var(--verdi-400); outline-offset:2px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <div class="eyebrow">Experiment · 06</div>
+      <h1>Principle of <span>Moments</span></h1>
+      <div class="ta-sub">திருப்புதிறன் தத்துவம்</div>
+    </div>
+  </div>
+  <div class="expnum">06</div>
+  <div class="header-actions">
+    <button class="newbody-btn" id="newBodyBtn" title="Randomize the unknown mass and discard readings">↻</button>
+  </div>
+</header>
+
+<div class="stage-wrap">
+  <div class="stage-topbar">
+    <div class="stage-readout">
+      <span class="m0tag">m₀ (known) = <b>50.0 g</b> @ y<span class="ta-sub">அறியப்பட்ட நிறை</span></span>
+      <span class="mtag">m (unknown) @ x<span class="ta-sub">அறியப்படாத நிறை</span></span>
+    </div>
+    <div class="balance-gauge">
+      <span class="tilt-label balanced" id="tiltLabel">level</span>
+      <div class="gauge-tube">
+        <div class="gauge-zone"></div>
+        <div class="gauge-bubble balanced" id="gaugeBubble"></div>
+      </div>
+    </div>
+  </div>
+  <div class="stage-svg-wrap">
+    <svg id="stageSvg" viewBox="0 0 900 340" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="leastcount">Meter ruler · least count 1 mm (0.1 cm)<span class="ta-sub">மீட்டர் அளவுகோல் · குறைந்த அளவு 1 மி.மீ</span></div>
+</div>
+
+<div class="dock">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="adjust"><span class="tab-en"><span class="num">01</span>Adjust</span><span class="ta-sub">சரிசெய்</span></button>
+    <button class="tab-btn" data-tab="readings"><span class="tab-en"><span class="num">02</span>Readings<span class="badge" id="readCount">0/6</span></span><span class="ta-sub">அளவீடுகள்</span></button>
+    <button class="tab-btn" data-tab="graph"><span class="tab-en"><span class="num">03</span>Graph</span><span class="ta-sub">வரைபடம்</span></button>
+    <button class="tab-btn" data-tab="result"><span class="tab-en"><span class="num">04</span>Result</span><span class="ta-sub">முடிவு</span></button>
+    <button class="tab-btn" data-tab="notes"><span class="tab-en"><span class="num">05</span>Discussion</span><span class="ta-sub">விவாதம்</span></button>
+  </div>
+
+  <div class="panels">
+
+    <!-- ADJUST -->
+    <div class="panel active" id="panel-adjust">
+      <h2>Set x, level the beam, then record</h2>
+      <div class="ta-sub" style="font-size:13px; margin:-10px 0 14px;">x-ஐ அமைத்து, கற்றையை சமன் செய்து, பதிவுசெய்யவும்</div>
+      <p class="sub">Choose a distance x for the unknown body, slide y until the spirit level settles in the green zone, then lock in the trial.</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="slider-row">
+            <label>Distance x — known load side is fixed, this is your chosen value <span class="val" id="xVal">20.0 cm</span></label>
+            <input type="range" id="xSlider" min="5" max="45" step="0.1" value="20">
+          </div>
+          <div class="slider-row">
+            <label>Distance y — adjust until level <span class="val" id="yVal">15.0 cm</span></label>
+            <input type="range" id="ySlider" min="5" max="45" step="0.1" value="15">
+          </div>
+          <button class="record-btn" id="recordBtn" disabled>Lock in this trial <span class="ta-sub" style="display:block;font-size:11px;margin-top:2px;">இச்சோதனையை பதிவுசெய்</span></button>
+          <p class="hint" id="recordHint">Nudge y until the bubble sits in the green zone.</p>
+          <button class="forces-toggle" id="forcesToggle" type="button" title="Show weight and reaction forces">
+            <span class="fdot"></span>Show force vectors<span class="ta-sub" style="margin-left:4px;">விசை காட்டு</span>
+          </button>
+        </div>
+        <div class="card">
+          <div class="stat-line"><span>Known load, m₀g</span><b>50.0 g·cm-force</b></div>
+          <div class="stat-line"><span>Moment left (m₀ · y)</span><b id="momLeft">—</b></div>
+          <div class="stat-line"><span>Moment right (m · x)</span><b id="momRight">—</b></div>
+          <div class="stat-line"><span>Net torque</span><b id="momNet">—</b></div>
+          <div class="stat-line"><span>Trials recorded</span><b id="trialCountStat">0 of 6</b></div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <span style="font-family:var(--font-display); font-weight:600; font-size:14px;">Unknown body</span>
+        <span class="ta-sub" style="font-size:12px; margin-left:8px;">அறியப்படாத பொருள்</span>
+        <div class="actual-input-row" style="margin-top:12px;">
+          <input type="number" id="massInput" min="50" max="300" step="0.5" style="width:100px;">
+          <span style="font-size:13px; color:#6b7a72;">g</span>
+          <button id="applyMassBtn">Apply</button>
+          <button id="randomMassBtn" title="Randomize within range">🎲 Random</button>
+        </div>
+        <p class="hint" style="text-align:left;">Enter any value from 50 g to 300 g, or randomize it. Starts a fresh set of trials. Heavier bodies narrow the usable range of x, since y still has to fit on the ruler.<br><span class="ta-sub">50 முதல் 300 கிராம் வரை உள்ளிடவும் அல்லது சீரற்ற மதிப்பைப் பயன்படுத்தவும்.</span></p>
+      </div>
+    </div>
+
+    <!-- READINGS -->
+    <div class="panel" id="panel-readings">
+      <h2>Table 6.1 — x and y readings</h2>
+      <div class="ta-sub" style="font-size:13px; margin:-10px 0 14px;">அட்டவணை 6.1 — x, y அளவீடுகள்</div>
+      <p class="sub">Repeat with five other values of x to get a wide spread of readings, same as the printed method calls for.</p>
+      <div class="card">
+        <table class="readings">
+          <thead><tr><th>Trial</th><th>x (cm)</th><th>y (cm)</th><th></th></tr></thead>
+          <tbody id="readingsBody">
+            <tr class="empty-row"><td colspan="4">No trials recorded yet — head to the Adjust tab.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- GRAPH -->
+    <div class="panel" id="panel-graph">
+      <h2>y against x</h2>
+      <div class="ta-sub" style="font-size:13px; margin:-10px 0 14px;">x க்கு எதிராக y</div>
+      <p class="sub">Gradient of this line equals m ⁄ m₀ — the dashed segment shows the expected pull through the origin.</p>
+      <div class="grid-2">
+        <div class="card graph-wrap"><svg id="graphSvg" viewBox="0 0 420 420"></svg></div>
+        <div class="card">
+          <div class="stat-line"><span>Points plotted</span><b id="gPoints">0</b></div>
+          <div class="stat-line"><span>Gradient (m ⁄ m₀)</span><b id="gGradient">—</b></div>
+          <div class="stat-line"><span>m₀</span><b>50.0 g</b></div>
+          <div class="stat-line"><span>m = gradient × m₀</span><b id="gMass">—</b></div>
+          <p class="hint" style="text-align:left; margin-top:14px;">At least two trials are needed to fit a line; the manual calls for six for a reliable gradient.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULT -->
+    <div class="panel" id="panel-result">
+      <h2>Result</h2>
+      <div class="ta-sub" style="font-size:13px; margin:-10px 0 14px;">முடிவு</div>
+      <p class="sub">Record the mass of the body as found from the experiment, then check it against a balance reading.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span style="font-family:var(--font-mono); font-size:12px; color:#6b7a72; text-transform:uppercase; letter-spacing:.05em;">Experimental mass</span>
+          <div class="result-num" id="resultMass">— <small>g</small></div>
+        </div>
+        <div class="card">
+          <span style="font-family:var(--font-mono); font-size:12px; color:#6b7a72; text-transform:uppercase; letter-spacing:.05em;">Compare with a beam balance</span>
+          <div class="actual-input-row">
+            <button id="revealBtn">Read the balance</button>
+            <input type="text" id="actualMassBox" placeholder="—" readonly>
+            <span style="font-size:13px; color:#6b7a72;">g</span>
+          </div>
+          <div id="errorBadgeWrap"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTES -->
+    <div class="panel" id="panel-notes">
+      <h2>Discussion — sources of error</h2>
+      <div class="ta-sub" style="font-size:13px; margin:-6px 0 14px;">விவாதம் — பிழை காரணங்கள்</div>
+      <div class="card">
+        <ul class="notes-list">
+          <li>The strings used to hang the two loads should be as light as possible. Any weight in the string itself is added to the load it carries, which throws off the true moment on that side.</li>
+          <li>Read x and y from the same fixed reference point each time — the manual stresses keeping the knife edge's balancing position unchanged between trials.</li>
+          <li>Small parallax errors in lining up the string against the ruler's scale add scatter to individual points, which is why a graph — rather than a single trial — is used to find the gradient.</li>
+          <li>Draughts or an unlevel knife-edge stand can make the ruler settle at a slight tilt even when torques are close to equal; take the reading only once the beam has genuinely stopped moving.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<button class="wa-float" id="waBtn">
+  <svg viewBox="0 0 32 32" fill="currentColor"><path d="M16.001 3C9.373 3 4 8.373 4 15c0 2.373.693 4.583 1.885 6.44L4 29l7.76-1.844A11.94 11.94 0 0016.001 27C22.63 27 28 21.627 28 15S22.63 3 16.001 3zm0 21.818a9.77 9.77 0 01-4.99-1.365l-.358-.213-4.606 1.094 1.128-4.49-.234-.367A9.76 9.76 0 016.182 15c0-5.42 4.4-9.818 9.82-9.818 5.418 0 9.817 4.398 9.817 9.818 0 5.42-4.399 9.818-9.818 9.818zm5.394-7.336c-.296-.148-1.75-.864-2.022-.963-.271-.099-.469-.148-.667.148-.198.297-.766.963-.939 1.161-.173.198-.346.223-.642.075-.296-.148-1.25-.461-2.382-1.47-.88-.786-1.475-1.757-1.648-2.053-.173-.297-.018-.457.13-.605.134-.133.297-.347.445-.52.148-.174.198-.298.297-.496.099-.198.05-.372-.025-.52-.074-.148-.667-1.61-.915-2.204-.24-.579-.485-.5-.667-.51-.173-.008-.371-.01-.569-.01a1.09 1.09 0 00-.79.372c-.271.297-1.038 1.014-1.038 2.475 0 1.46 1.063 2.87 1.211 3.068.148.198 2.093 3.196 5.073 4.482.709.306 1.262.489 1.693.626.711.226 1.358.194 1.87.118.57-.085 1.75-.715 1.997-1.406.247-.69.247-1.282.173-1.406-.074-.124-.271-.198-.568-.347z"/></svg>
+  <span>For any issues<span class="ta-sub" style="display:block; font-size:10px; opacity:0.85;">சிக்கல்கள் இருந்தால்</span></span>
+</button>
+
+<script>
+(function(){
+  // ---------------- STATE ----------------
+  const M0 = 50.0;
+  let mUnknown = round1(50 + Math.random()*250); // true mass, custom-enterable 50–300 g
+  let x = 20.0, y = 15.0;
+  let readings = [];
+  let showForces = false;
+  const SCALE = 8; // px per cm
+  const PIVOT = {x: 450, y: 148};
+  const STAND_TOP = 168;
+
+  function round1(v){ return Math.round(v*10)/10; }
+  function clamp(v,lo,hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  // ---------------- STAGE (SVG) ----------------
+  const svg = document.getElementById('stageSvg');
+
+  function buildStaticStage(){
+    svg.innerHTML = `
+      <defs>
+        <linearGradient id="brassGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f0d59d"/>
+          <stop offset="1" stop-color="#b3813a"/>
+        </linearGradient>
+        <linearGradient id="standGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#233040"/>
+          <stop offset="1" stop-color="#39495c"/>
+        </linearGradient>
+        <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 Z" fill="#c9564a"/>
+        </marker>
+        <marker id="arrowGreen" markerWidth="9" markerHeight="9" refX="4.5" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 Z" fill="#4f9d76"/>
+        </marker>
+      </defs>
+
+      <!-- bench -->
+      <line x1="60" y1="300" x2="840" y2="300" stroke="#2a3644" stroke-width="2"/>
+      <rect x="60" y="300" width="780" height="10" fill="#161e26"/>
+
+      <!-- stand -->
+      <polygon points="${PIVOT.x-46},300 ${PIVOT.x+46},300 ${PIVOT.x+16},${STAND_TOP+6} ${PIVOT.x-16},${STAND_TOP+6}" fill="url(#standGrad)" stroke="#101820" stroke-width="1"/>
+      <polygon points="${PIVOT.x-9},${STAND_TOP+6} ${PIVOT.x+9},${STAND_TOP+6} ${PIVOT.x},${STAND_TOP-10}" fill="#dfe6ee" stroke="#101820" stroke-width="1"/>
+
+      <g id="beamGroup"></g>
+    `;
+  }
+
+  function renderStage(){
+    // torque (gram-cm); positive => left (m0 side) heavier => beam tips down-left
+    const momLeft = M0 * y;
+    const momRight = mUnknown * x;
+    const net = momLeft - momRight;
+    let angle = clamp(net * 0.028, -7.2, 7.2); // visual degrees
+    // negative sign: in SVG, y grows downward, so this makes the heavier
+    // (higher-torque) side rotate DOWN and the lighter side rotate UP
+    const th = -angle * Math.PI/180;
+
+    const beamHalfH = 10; // ruler thickness, half-height in px
+    const beamLenPx = 50*SCALE; // half length in px for 50cm to edge
+
+    function rot(lx, ly){
+      return {
+        x: PIVOT.x + lx*Math.cos(th) - ly*Math.sin(th),
+        y: PIVOT.y + lx*Math.sin(th) + ly*Math.cos(th)
+      };
+    }
+
+    // attachment points on the beam (world space) — strings hang vertically from these
+    const attY = rot(-y*SCALE, 0);   // m0 side (left)
+    const attX = rot(x*SCALE, 0);    // m side (right)
+
+    const stringLen = 62;
+    const massYtop = {x: attY.x, y: attY.y + stringLen};
+    const massXtop = {x: attX.x, y: attX.y + stringLen};
+
+    // ruler graduations, built in the beam's own local coordinates (0 = pivot)
+    let rulerTicks = '';
+    for(let cm=-50; cm<=50; cm++){
+      const lx = cm*SCALE;
+      const major10 = (cm % 10 === 0);
+      const major5 = (cm % 5 === 0);
+      const tickLen = major10 ? 16 : (major5 ? 11 : 6);
+      rulerTicks += `<line x1="${lx}" y1="${-beamHalfH}" x2="${lx}" y2="${-beamHalfH+tickLen}" stroke="#2a2a26" stroke-width="${major10?1.1:0.6}"/>`;
+      if(major10){
+        rulerTicks += `<text x="${lx}" y="${beamHalfH-3}" text-anchor="middle" font-family="JetBrains Mono" font-size="8" fill="#2a2a26">${cm+50}</text>`;
+      }
+    }
+
+    // optional force-vector overlay: weights of both bodies + the knife-edge reaction
+    let forceSvg = '';
+    if(showForces){
+      const w0a = {x: massYtop.x, y: massYtop.y + 17};
+      const w0b = {x: w0a.x, y: w0a.y + 40};
+      const wa = {x: massXtop.x, y: massXtop.y + 17};
+      const wb = {x: wa.x, y: wa.y + 40};
+      const ra = {x: PIVOT.x, y: STAND_TOP - 12};
+      const rb = {x: PIVOT.x, y: STAND_TOP - 54};
+      forceSvg = `
+        <line x1="${w0a.x}" y1="${w0a.y}" x2="${w0b.x}" y2="${w0b.y}" stroke="#c9564a" stroke-width="2.4" marker-end="url(#arrowRed)"/>
+        <text x="${w0b.x+9}" y="${w0b.y+3}" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#c9564a">m₀g</text>
+        <line x1="${wa.x}" y1="${wa.y}" x2="${wb.x}" y2="${wb.y}" stroke="#c9564a" stroke-width="2.4" marker-end="url(#arrowRed)"/>
+        <text x="${wb.x+9}" y="${wb.y+3}" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#c9564a">mg</text>
+        <line x1="${ra.x}" y1="${ra.y}" x2="${rb.x}" y2="${rb.y}" stroke="#4f9d76" stroke-width="2.4" marker-end="url(#arrowGreen)"/>
+        <text x="${rb.x+9}" y="${rb.y+4}" font-family="JetBrains Mono" font-size="12" font-weight="700" fill="#4f9d76">R</text>
+      `;
+    }
+
+    const beamGroup = svg.querySelector('#beamGroup');
+    beamGroup.innerHTML = `
+      <g transform="translate(${PIVOT.x},${PIVOT.y}) rotate(${(-angle).toFixed(3)})">
+        <rect x="${-beamLenPx-6}" y="${-beamHalfH-2}" width="${beamLenPx*2+12}" height="${beamHalfH*2+4}" rx="4" fill="#dcd3ab" opacity="0.35"/>
+        <rect x="${-beamLenPx}" y="${-beamHalfH}" width="${beamLenPx*2}" height="${beamHalfH*2}" rx="2"
+          fill="#f2ecd8" stroke="#2a2a26" stroke-width="1.4"/>
+        <line x1="${-beamLenPx+4}" y1="0" x2="${beamLenPx-4}" y2="0" stroke="#d8cfae" stroke-width="0.7"/>
+        ${rulerTicks}
+        <line x1="0" y1="${-beamHalfH}" x2="0" y2="${beamHalfH}" stroke="#5fb8ab" stroke-width="1.1" stroke-dasharray="2,1.5"/>
+      </g>
+
+      <line x1="${attY.x}" y1="${attY.y}" x2="${massYtop.x}" y2="${massYtop.y}" stroke="#aab6bf" stroke-width="1.3"/>
+      <line x1="${attX.x}" y1="${attX.y}" x2="${massXtop.x}" y2="${massXtop.y}" stroke="#aab6bf" stroke-width="1.3"/>
+
+      <!-- known mass m0: brass cylinder -->
+      <g transform="translate(${massYtop.x},${massYtop.y})">
+        <rect x="-13" y="0" width="26" height="30" rx="4" fill="url(#brassGrad)" stroke="#7c5a24" stroke-width="1"/>
+        <rect x="-15" y="-3" width="30" height="6" rx="2" fill="#e7c680" stroke="#7c5a24" stroke-width="1"/>
+        <text x="0" y="20" text-anchor="middle" font-family="Space Grotesk" font-size="11" font-weight="700" fill="#3b2a0e">m₀</text>
+      </g>
+
+      <!-- unknown mass: irregular stone -->
+      <g transform="translate(${massXtop.x},${massXtop.y})">
+        <path d="M-14,4 C-15,-6 -6,-11 2,-9 C12,-7 15,-1 12,8 C9,16 -3,17 -10,13 C-14,11 -13,9 -14,4 Z" fill="#7c8892" stroke="#4a5761" stroke-width="1.2"/>
+        <text x="0" y="6" text-anchor="middle" font-family="Space Grotesk" font-size="11" font-weight="700" fill="#1c2429">m?</text>
+      </g>
+
+      ${forceSvg}
+    `;
+
+    // gauge
+    const bubble = document.getElementById('gaugeBubble');
+    const label = document.getElementById('tiltLabel');
+    const balanced = Math.abs(angle) < 0.55;
+    const bubblePct = 50 + clamp(angle/7.2, -1, 1)*40;
+    bubble.style.left = bubblePct + '%';
+    bubble.classList.toggle('balanced', balanced);
+    label.classList.toggle('balanced', balanced);
+    label.classList.toggle('tilt', !balanced);
+    label.textContent = balanced ? 'level' : (angle>0 ? 'tips left' : 'tips right');
+
+    // stats
+    document.getElementById('momLeft').textContent = momLeft.toFixed(1) + ' g·cm';
+    document.getElementById('momRight').textContent = momRight.toFixed(1) + ' g·cm';
+    const netEl = document.getElementById('momNet');
+    netEl.textContent = (net>=0?'+':'') + net.toFixed(1) + ' g·cm';
+    netEl.style.color = balanced ? 'var(--ok)' : (net>0 ? '#c98a46' : '#5f9bb8');
+
+    // record button
+    const recordBtn = document.getElementById('recordBtn');
+    const hint = document.getElementById('recordHint');
+    const full = readings.length >= 6;
+    recordBtn.classList.toggle('ready', balanced && !full);
+    recordBtn.disabled = !(balanced && !full);
+    if(full){ hint.textContent = 'All six trials recorded — see the Readings tab.'; }
+    else if(balanced){ hint.textContent = 'Balanced — go ahead and lock this trial in.'; }
+    else { hint.textContent = 'Nudge y until the bubble sits in the green zone.'; }
+
+    return {balanced, angle};
+  }
+
+  buildStaticStage();
+
+  // ---------------- CONTROLS ----------------
+  const xSlider = document.getElementById('xSlider');
+  const ySlider = document.getElementById('ySlider');
+  const xVal = document.getElementById('xVal');
+  const yVal = document.getElementById('yVal');
+
+  function syncLabels(){
+    xVal.textContent = x.toFixed(1) + ' cm';
+    yVal.textContent = y.toFixed(1) + ' cm';
+  }
+
+  xSlider.addEventListener('input', e=>{ x = parseFloat(e.target.value); syncLabels(); renderStage(); });
+  ySlider.addEventListener('input', e=>{ y = parseFloat(e.target.value); syncLabels(); renderStage(); });
+
+  const forcesToggle = document.getElementById('forcesToggle');
+  forcesToggle.addEventListener('click', ()=>{
+    showForces = !showForces;
+    forcesToggle.classList.toggle('active', showForces);
+    forcesToggle.setAttribute('aria-pressed', String(showForces));
+    renderStage();
+  });
+
+  document.getElementById('recordBtn').addEventListener('click', ()=>{
+    if(readings.length>=6) return;
+    const noise = ()=> (Math.random()-0.5)*0.2; // reading error within ~1 least count (1 mm)
+    readings.push({ x: round1(x+noise()), y: round1(y+noise()) });
+    renderReadingsTable();
+    renderStage();
+    updateGraph();
+    updateResult();
+    // nudge x to a fresh suggested value for the next trial
+    if(readings.length<6){
+      x = clamp(round1(8 + Math.random()*34), 5, 45);
+      xSlider.value = x;
+      syncLabels();
+      renderStage();
+    }
+  });
+
+  const massInput = document.getElementById('massInput');
+  massInput.value = mUnknown;
+
+  // As m grows past m0 (50 g), the balance point y = (m/m0)·x can exceed the
+  // ruler's 45 cm arm unless x is kept smaller — cap the x slider accordingly.
+  function updateXRange(){
+    const xMax = clamp(round1(45 * M0 / mUnknown), 3, 45);
+    xSlider.max = xMax;
+    if(x > xMax){ x = xMax; xSlider.value = xMax; }
+    syncLabels();
+  }
+
+  function resetTrials(){
+    readings = [];
+    x = Math.min(20, parseFloat(xSlider.max||45)); y = 15;
+    xSlider.value=x; ySlider.value=15;
+    updateXRange();
+    syncLabels();
+    document.getElementById('actualMassBox').value = '';
+    document.getElementById('errorBadgeWrap').innerHTML = '';
+    renderReadingsTable();
+    renderStage();
+    updateGraph();
+    updateResult();
+  }
+
+  document.getElementById('newBodyBtn').addEventListener('click', ()=>{
+    mUnknown = round1(50 + Math.random()*250);
+    massInput.value = mUnknown;
+    resetTrials();
+  });
+
+  document.getElementById('randomMassBtn').addEventListener('click', ()=>{
+    mUnknown = round1(50 + Math.random()*250);
+    massInput.value = mUnknown;
+    resetTrials();
+  });
+
+  document.getElementById('applyMassBtn').addEventListener('click', ()=>{
+    let v = parseFloat(massInput.value);
+    if(isNaN(v)) v = 50;
+    v = clamp(round1(v), 50, 300);
+    massInput.value = v;
+    mUnknown = v;
+    resetTrials();
+  });
+
+  // ---------------- TABS ----------------
+  document.querySelectorAll('.tab-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+      if(btn.dataset.tab==='graph') updateGraph();
+    });
+  });
+
+  // ---------------- READINGS TABLE ----------------
+  function renderReadingsTable(){
+    const body = document.getElementById('readingsBody');
+    document.getElementById('readCount').textContent = readings.length + '/6';
+    document.getElementById('trialCountStat').textContent = readings.length + ' of 6';
+    if(readings.length===0){
+      body.innerHTML = '<tr class="empty-row"><td colspan="4">No trials recorded yet — head to the Adjust tab.</td></tr>';
+      return;
+    }
+    body.innerHTML = readings.map((r,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td>${r.x.toFixed(1)}</td>
+        <td>${r.y.toFixed(1)}</td>
+        <td><button class="del-btn" data-i="${i}" title="Remove trial">✕</button></td>
+      </tr>`).join('');
+    body.querySelectorAll('.del-btn').forEach(b=>{
+      b.addEventListener('click', ()=>{
+        readings.splice(parseInt(b.dataset.i),1);
+        renderReadingsTable();
+        renderStage();
+        updateGraph();
+        updateResult();
+      });
+    });
+  }
+
+  // ---------------- GRAPH ----------------
+  let lastGradient = null;
+
+  function updateGraph(){
+    const svgG = document.getElementById('graphSvg');
+    const n = readings.length;
+    document.getElementById('gPoints').textContent = n;
+
+    const pad = 46, W=420, H=420, plotW = W-pad-16, plotH = H-pad-16;
+    const maxAxis = Math.max(45, ...readings.map(r=>Math.max(r.x,r.y))) * 1.12;
+
+    function px(v){ return pad + (v/maxAxis)*plotW; }
+    function py(v){ return (H-pad) - (v/maxAxis)*plotH; }
+
+    let axisTicks = '';
+    for(let t=0; t<=maxAxis; t+= (maxAxis>60?20:10)){
+      axisTicks += `<line x1="${px(t)}" y1="${H-pad}" x2="${px(t)}" y2="${H-pad+5}" stroke="#8b968f"/>`;
+      axisTicks += `<text x="${px(t)}" y="${H-pad+17}" font-size="9" text-anchor="middle" font-family="JetBrains Mono" fill="#6b7a72">${t}</text>`;
+      axisTicks += `<line x1="${pad-5}" y1="${py(t)}" x2="${pad}" y2="${py(t)}" stroke="#8b968f"/>`;
+      axisTicks += `<text x="${pad-9}" y="${py(t)+3}" font-size="9" text-anchor="end" font-family="JetBrains Mono" fill="#6b7a72">${t}</text>`;
+    }
+
+    let fitLine = '', dashed='';
+    let gradient = null;
+    if(n>=2){
+      const sx=readings.reduce((a,r)=>a+r.x,0), sy=readings.reduce((a,r)=>a+r.y,0);
+      const mx=sx/n, my=sy/n;
+      let num=0, den=0;
+      readings.forEach(r=>{ num += (r.x-mx)*(r.y-my); den += (r.x-mx)*(r.x-mx); });
+      gradient = den===0 ? 0 : num/den;
+      const intercept = my - gradient*mx;
+      const x1=0, x2=maxAxis;
+      const y1=intercept, y2=gradient*x2+intercept;
+      fitLine = `<line x1="${px(x1)}" y1="${py(Math.max(0,y1))}" x2="${px(x2)}" y2="${py(y2)}" stroke="#5fb8ab" stroke-width="2"/>`;
+    }
+    lastGradient = gradient;
+
+    const pts = readings.map(r=>`<circle cx="${px(r.x)}" cy="${py(r.y)}" r="4.5" fill="#c99a46" stroke="#7c5a24" stroke-width="1"/>`).join('');
+
+    svgG.innerHTML = `
+      <line x1="${pad}" y1="${H-pad}" x2="${W-16}" y2="${H-pad}" stroke="#4b584f" stroke-width="1.4"/>
+      <line x1="${pad}" y1="${H-pad}" x2="${pad}" y2="16" stroke="#4b584f" stroke-width="1.4"/>
+      <text x="${(W)/2}" y="${H-6}" font-family="JetBrains Mono" font-size="10" fill="#4b584f" text-anchor="middle">x (cm)</text>
+      <text x="14" y="18" font-family="JetBrains Mono" font-size="10" fill="#4b584f">y (cm)</text>
+      ${axisTicks}
+      ${fitLine}
+      ${pts}
+    `;
+
+    document.getElementById('gGradient').textContent = gradient===null ? '—' : gradient.toFixed(3);
+    document.getElementById('gMass').textContent = gradient===null ? '—' : (gradient*M0).toFixed(1) + ' g';
+  }
+
+  // ---------------- RESULT ----------------
+  function updateResult(){
+    const resEl = document.getElementById('resultMass');
+    if(lastGradient===null){
+      resEl.innerHTML = '— <small>g</small>';
+    } else {
+      resEl.innerHTML = (lastGradient*M0).toFixed(1) + ' <small>g</small>';
+    }
+  }
+
+  document.getElementById('revealBtn').addEventListener('click', ()=>{
+    const box = document.getElementById('actualMassBox');
+    const balanceReading = round1(mUnknown + (Math.random()-0.5)*0.2);
+    box.value = balanceReading.toFixed(1);
+    const wrap = document.getElementById('errorBadgeWrap');
+    if(lastGradient===null){
+      wrap.innerHTML = '<div class="error-badge bad">Record at least two trials first</div>';
+      return;
+    }
+    const exp = lastGradient*M0;
+    const err = Math.abs(exp-balanceReading)/balanceReading*100;
+    wrap.innerHTML = `<div class="error-badge ${err<8?'good':'bad'}">Percentage error: ${err.toFixed(1)}%</div>`;
+  });
+
+  // ---------------- WHATSAPP ----------------
+  document.getElementById('waBtn').addEventListener('click', ()=>{
+    const phone = '94764738601';
+    const msg = "Hello, I'm having some issues on திருப்புதிறன் practical.";
+    const url = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+  });
+
+  // ---------------- INIT ----------------
+  updateXRange();
+  syncLabels();
+  renderReadingsTable();
+  renderStage();
+  updateGraph();
+  updateResult();
+})();
+</script>
+</body>
+</html>
